@@ -1,0 +1,23 @@
+services:
+  ocr-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ocr-web:latest
+    container_name: ocr-web
+    ports:
+      - "80:80"
+    restart: unless-stopped
+    environment:
+      # URL de la API OCR — nginx la inyecta en su config en tiempo de arranque.
+      # En Windows/Mac Docker Desktop, host.docker.internal apunta al equipo anfitrión.
+      # En Linux, host-gateway se encarga (ver extra_hosts abajo).
+      - API_GATEWAY_URL=https://host.docker.internal:7251
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/index.html"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package ocr.v1;
+
+service OCRService {
+  rpc ExtractText(ExtractTextRequest) returns (ExtractTextResponse);
+  rpc ExtractTextBatch(ExtractTextBatchRequest) returns (ExtractTextBatchResponse);
+  rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
+}
+
+enum ImageFormat {
+  IMAGE_FORMAT_UNSPECIFIED = 0;
+  IMAGE_FORMAT_JPEG = 1;
+  IMAGE_FORMAT_PNG = 2;
+  IMAGE_FORMAT_TIFF = 3;
+  IMAGE_FORMAT_WEBP = 4;
+}
+
+message ExtractTextRequest {
+  bytes image = 1;
+  string language = 2;
+  ImageFormat format = 3;
+}
+
+message BoundingBox {
+  float x_min = 1;
+  float y_min = 2;
+  float x_max = 3;
+  float y_max = 4;
+}
+
+message TextRegion {
+  string text = 1;
+  float confidence = 2;
+  BoundingBox bounding_box = 3;
+}
+
+message ExtractTextResponse {
+  string full_text = 1;
+  float confidence = 2;
+  repeated TextRegion regions = 3;
+  string engine_version = 4;
+}
+
+message ExtractTextBatchRequest {
+  repeated ExtractTextRequest requests = 1;
+}
+
+message ExtractTextBatchResponse {
+  repeated ExtractTextResponse responses = 1;
+}
+
+message HealthCheckRequest {}
+
+message HealthCheckResponse {
+  bool healthy = 1;
+  string engine_version = 2;
+}

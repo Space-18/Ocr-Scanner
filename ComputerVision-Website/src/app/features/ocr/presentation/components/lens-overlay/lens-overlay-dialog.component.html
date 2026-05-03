@@ -1,0 +1,72 @@
+<div class="lens-dialog-wrapper">
+  <div class="dialog-header">
+    <div class="header-info">
+      <mat-icon class="lens-icon">search</mat-icon>
+      <div>
+        <h2 class="dialog-title">Vista Lens</h2>
+        <p class="dialog-subtitle">
+          {{ regions().length }} región{{ regions().length !== 1 ? 'es' : '' }} detectada{{ regions().length !== 1 ? 's' : '' }}
+        </p>
+      </div>
+    </div>
+    <button mat-icon-button mat-dialog-close>
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="image-stage">
+    <div class="image-container">
+      <img
+        #imageEl
+        [src]="data.imageUrl"
+        class="base-image"
+        alt="Imagen capturada"
+        draggable="false"
+        (load)="onImageLoad($event)"
+      />
+
+      @for (region of regions(); track $index; let i = $index) {
+        <div
+          class="region-overlay"
+          [class]="'conf-' + getConfidenceClass(region.confidence)"
+          [class.selected]="selectedRegion === i"
+          [style]="getRegionStyle(region)"
+          (click)="selectRegion(i)"
+          [matTooltip]="region.text ?? ''"
+          matTooltipPosition="above"
+        >
+          @if (selectedRegion === i) {
+            <span class="region-label">{{ region.text }}</span>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (regions().length > 0) {
+    <div class="regions-list">
+      <p class="list-hint">Haz clic en una región para seleccionarla</p>
+      <div class="chips-row">
+        @for (region of regions(); track $index; let i = $index) {
+          <button
+            class="region-chip"
+            [class]="'conf-' + getConfidenceClass(region.confidence)"
+            [class.active]="selectedRegion === i"
+            (click)="selectRegion(i)"
+          >
+            {{ region.text }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  <div class="dialog-actions">
+    <div class="legend">
+      <span class="legend-item high">Alta confianza</span>
+      <span class="legend-item medium">Media</span>
+      <span class="legend-item low">Baja</span>
+    </div>
+    <button mat-stroked-button mat-dialog-close>Cerrar</button>
+  </div>
+</div>

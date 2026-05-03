@@ -1,0 +1,8 @@
+services:
+  api-gateway:
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - OcrEngine__Address=http://host.docker.internal:50051
+      - Cors__AllowedOrigins__0=http://localhost:4200
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

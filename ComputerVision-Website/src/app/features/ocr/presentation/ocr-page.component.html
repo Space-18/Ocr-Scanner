@@ -1,0 +1,234 @@
+<div class="page-container">
+
+  <!-- ── Toolbar ─────────────────────────────────────────── -->
+  <mat-toolbar class="toolbar">
+    <div class="toolbar-left">
+      @if (apiHealthy() && imageSource()) {
+        <button mat-icon-button class="hamburger-btn" (click)="toggleSidenav()" matTooltip="Cambiar fuente">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+      <mat-icon class="brand-icon">document_scanner</mat-icon>
+      <span class="brand-name">OCR Scanner</span>
+    </div>
+
+    <div class="toolbar-right">
+      <div class="health-indicator"
+           [class.healthy]="apiHealthy() === true"
+           [class.unhealthy]="apiHealthy() === false">
+        <span class="health-dot"></span>
+        <span class="health-label">
+          @if (apiHealthy() === null) { Conectando... }
+          @else if (apiHealthy()) { API Online }
+          @else { API Offline }
+        </span>
+      </div>
+    </div>
+  </mat-toolbar>
+
+  <!-- ── Body ───────────────────────────────────────────── -->
+  @if (apiHealthy() === null) {
+
+    <div class="full-state">
+      <div class="api-state-card checking">
+        <mat-spinner diameter="36" />
+        <div class="state-text">
+          <p class="state-title">Verificando conexión con el servidor...</p>
+          <p class="state-subtitle">Conectando a la API de OCR</p>
+        </div>
+      </div>
+    </div>
+
+  } @else if (apiHealthy() === false) {
+
+    <div class="full-state">
+      <div class="api-state-card offline">
+        <mat-icon class="state-icon">cloud_off</mat-icon>
+        <div class="state-text">
+          <p class="state-title">API no disponible</p>
+          <p class="state-subtitle">
+            No se pudo conectar con el servidor OCR. Verifica que la API esté en ejecución e intenta nuevamente.
+          </p>
+        </div>
+        <button mat-flat-button color="primary" (click)="retryHealth()" [disabled]="isCheckingHealth()" class="retry-btn">
+          <span class="btn-inner">
+            @if (isCheckingHealth()) {
+              <mat-spinner diameter="16" />
+              <span>Verificando...</span>
+            } @else {
+              <mat-icon>refresh</mat-icon>
+              <span>Reintentar conexión</span>
+            }
+          </span>
+        </button>
+      </div>
+    </div>
+
+  } @else if (!imageSource()) {
+
+    <!-- ── Source Selector ─────────────────────────────── -->
+    <div class="full-state source-selector">
+      <p class="selector-title">¿Cómo deseas ingresar imágenes?</p>
+      <p class="selector-sub">Puedes cambiar la fuente en cualquier momento desde el menú</p>
+
+      <div class="source-cards">
+        <button class="source-card" (click)="selectSource('camera')">
+          <mat-icon class="source-card-icon">photo_camera</mat-icon>
+          <span class="source-card-title">Cámara en vivo</span>
+          <span class="source-card-desc">Captura texto en tiempo real con tu cámara</span>
+        </button>
+
+        <button class="source-card" (click)="selectSource('files')">
+          <mat-icon class="source-card-icon">upload_file</mat-icon>
+          <span class="source-card-title">Subir archivos</span>
+          <span class="source-card-desc">JPEG, PNG, TIFF o WebP desde tu dispositivo</span>
+        </button>
+      </div>
+    </div>
+
+  } @else {
+
+    <!-- ── Main Content with Sidenav ──────────────────── -->
+    <mat-sidenav-container class="sidenav-container">
+
+      <mat-sidenav #sidenav mode="over" position="start" class="source-sidenav">
+        <div class="sidenav-header">
+          <span class="sidenav-title">Fuente de imágenes</span>
+          <button mat-icon-button (click)="sidenav.close()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+        <mat-divider />
+        <mat-nav-list>
+          <mat-list-item (click)="selectSource('camera')" [class.active-source]="imageSource() === 'camera'">
+            <mat-icon matListItemIcon>photo_camera</mat-icon>
+            <span matListItemTitle>Cámara en vivo</span>
+            <span matListItemLine>Captura desde la cámara</span>
+            @if (imageSource() === 'camera') {
+              <mat-icon matListItemMeta>check_circle</mat-icon>
+            }
+          </mat-list-item>
+
+          <mat-list-item (click)="selectSource('files')" [class.active-source]="imageSource() === 'files'">
+            <mat-icon matListItemIcon>upload_file</mat-icon>
+            <span matListItemTitle>Subir archivos</span>
+            <span matListItemLine>JPEG · PNG · TIFF · WebP</span>
+            @if (imageSource() === 'files') {
+              <mat-icon matListItemMeta>check_circle</mat-icon>
+            }
+          </mat-list-item>
+        </mat-nav-list>
+      </mat-sidenav>
+
+      <mat-sidenav-content>
+        <div class="content">
+
+          <!-- Camera source -->
+          @if (imageSource() === 'camera') {
+            <div class="camera-section">
+              <app-camera (captured)="onCapture($event)" />
+            </div>
+          }
+
+          <!-- Files source -->
+          @if (imageSource() === 'files') {
+            <app-file-upload (filesChanged)="onFilesChanged($event)" />
+          }
+
+          <!-- Actions bar -->
+          <div class="actions-section">
+            <mat-form-field appearance="outline" class="language-select">
+              <mat-label>Idioma</mat-label>
+              <mat-select [(ngModel)]="selectedLanguage">
+                @for (lang of languages; track lang.code) {
+                  <mat-option [value]="lang.code">{{ lang.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <button
+              mat-flat-button
+              color="primary"
+              class="action-btn scan-btn"
+              (click)="scanImage()"
+              [disabled]="!canScan()"
+            >
+              <span class="btn-inner">
+                @if (isScanning()) {
+                  <mat-spinner diameter="18" />
+                  <span>Analizando...</span>
+                } @else {
+                  <mat-icon>search</mat-icon>
+                  <span>Escanear Texto</span>
+                }
+              </span>
+            </button>
+          </div>
+
+          @if (isScanning()) {
+            <div class="scanning-banner">
+              <mat-spinner diameter="20" />
+              <span>Procesando imagen{{ (selectedFiles().length > 1) ? 's' : '' }} con OCR...</span>
+            </div>
+          }
+
+          <!-- Results -->
+          @if (ocrResults()) {
+            <div class="results-section">
+              @for (item of ocrResults()!; track item.filename) {
+                <app-result-card
+                  [result]="item.result"
+                  [filename]="ocrResults()!.length > 1 ? item.filename : undefined"
+                  [imageUrl]="item.previewUrl"
+                  [imageWidth]="item.imageWidth"
+                  [imageHeight]="item.imageHeight"
+                />
+              }
+            </div>
+          }
+
+          <!-- Hint when idle -->
+          @if (!capturedData() && !selectedFiles().length && !ocrResults()) {
+            <div class="hint-section">
+              <div class="hint-card">
+                <mat-icon>tips_and_updates</mat-icon>
+                <div class="hint-text">
+                  @if (imageSource() === 'camera') {
+                    <p class="hint-title">¿Cómo usar la cámara?</p>
+                    <ol>
+                      <li>Apunta la cámara hacia un texto</li>
+                      <li>Presiona <mat-icon class="inline-icon">camera</mat-icon> para capturar</li>
+                      <li>Haz clic en <strong>Escanear Texto</strong></li>
+                    </ol>
+                  } @else {
+                    <p class="hint-title">¿Cómo subir archivos?</p>
+                    <ol>
+                      <li>Arrastra imágenes al área de carga</li>
+                      <li>O haz clic para seleccionar desde tu dispositivo</li>
+                      <li>Haz clic en <strong>Escanear Texto</strong></li>
+                    </ol>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+
+        </div>
+      </mat-sidenav-content>
+    </mat-sidenav-container>
+
+    <!-- Mobile FAB (source switcher) -->
+    <button
+      mat-fab
+      color="accent"
+      class="mobile-source-fab"
+      (click)="toggleSidenav()"
+      matTooltip="Cambiar fuente de imágenes"
+      aria-label="Cambiar fuente"
+    >
+      <mat-icon>tune</mat-icon>
+    </button>
+
+  }
+
+</div>

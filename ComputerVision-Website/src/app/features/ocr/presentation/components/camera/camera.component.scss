@@ -1,0 +1,172 @@
+.camera-wrapper {
+  position: relative;
+  width: 100%;
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+
+  .state-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: #0d1117;
+    z-index: 10;
+
+    &.error {
+      background: #0d1117;
+    }
+
+    .error-icon {
+      font-size: 56px;
+      width: 56px;
+      height: 56px;
+      color: #f85149;
+    }
+
+    .state-message {
+      color: #8b949e;
+      text-align: center;
+      max-width: 300px;
+      font-size: 14px;
+      margin: 0;
+    }
+  }
+
+  .view-container {
+    position: relative;
+    width: 100%;
+    flex: 1;
+
+    &.hidden {
+      display: none;
+    }
+
+    .camera-feed,
+    .captured-preview {
+      width: 100%;
+      display: block;
+      max-height: 60vh;
+      object-fit: cover;
+    }
+
+    .camera-feed.mirrored {
+      transform: scaleX(-1);
+    }
+
+    .live-badge,
+    .captured-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .live-badge {
+      background: #f85149;
+      color: #fff;
+      animation: pulse-badge 2s ease-in-out infinite;
+    }
+
+    .captured-badge {
+      background: #388bfd;
+      color: #fff;
+    }
+  }
+
+  .scan-frame {
+    position: absolute;
+    inset: 20%;
+    pointer-events: none;
+
+    .corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: rgba(56, 139, 253, 0.9);
+      border-style: solid;
+      border-width: 0;
+
+      &.tl {
+        top: 0;
+        left: 0;
+        border-top-width: 3px;
+        border-left-width: 3px;
+        border-radius: 4px 0 0 0;
+      }
+
+      &.tr {
+        top: 0;
+        right: 0;
+        border-top-width: 3px;
+        border-right-width: 3px;
+        border-radius: 0 4px 0 0;
+      }
+
+      &.bl {
+        bottom: 0;
+        left: 0;
+        border-bottom-width: 3px;
+        border-left-width: 3px;
+        border-radius: 0 0 0 4px;
+      }
+
+      &.br {
+        bottom: 0;
+        right: 0;
+        border-bottom-width: 3px;
+        border-right-width: 3px;
+        border-radius: 0 0 4px 0;
+      }
+    }
+  }
+
+  .camera-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 16px;
+    background: rgba(13, 17, 23, 0.95);
+
+    .capture-btn {
+      width: 64px;
+      height: 64px;
+    }
+
+    .flip-btn,
+    .flip-btn-placeholder {
+      width: 40px;
+      height: 40px;
+    }
+
+    .retake-btn {
+      width: 100%;
+      max-width: 220px;
+    }
+  }
+
+  .hidden-canvas {
+    display: none;
+  }
+}
+
+@keyframes pulse-badge {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}

@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  ocr-engine:
+    build: .
+    ports:
+      - "50051:50051"
+    environment:
+      GRPC_PORT: "50051"
+      OCR_LANGUAGE: "en"
+      USE_GPU: "false"
+      THREAD_WORKERS: "4"
+      MAX_MESSAGE_SIZE_MB: "50"
+      LOG_LEVEL: "INFO"
+      ENABLE_DYNAMIC_BATCHING: "true"
+      BATCH_MAX_SIZE: "8"
+      BATCH_MAX_WAIT_MS: "20"
+      BATCH_MAX_QUEUE: "256"
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 4G
+    restart: unless-stopped
+    volumes:
+      - paddle_models:/root/.paddleocr
+
+volumes:
+  paddle_models:

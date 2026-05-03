@@ -1,0 +1,24 @@
+services:
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ocr-api-gateway:latest
+    container_name: ocr-api-gateway
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-Production}
+      - ASPNETCORE_URLS=http://+:8080
+      - OcrEngine__Address=${OCR_ENGINE_ADDRESS:-http://ocr-engine:50051}
+      - Cors__AllowedOrigins__0=${CORS_ORIGIN_0:-https://myapp.com}
+      - Cors__AllowedMethods__0=GET
+      - Cors__AllowedMethods__1=POST
+    networks:
+      - ocr-network
+
+networks:
+  ocr-network:
+    name: ocr-network
+    driver: bridge

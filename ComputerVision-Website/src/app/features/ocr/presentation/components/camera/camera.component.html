@@ -1,0 +1,84 @@
+<div class="camera-wrapper">
+  @if (isLoading()) {
+    <div class="state-overlay">
+      <mat-spinner diameter="52" />
+      <p class="state-message">Iniciando cámara...</p>
+    </div>
+  }
+
+  @if (cameraError()) {
+    <div class="state-overlay error">
+      <mat-icon class="error-icon">no_photography</mat-icon>
+      <p class="state-message">{{ cameraError() }}</p>
+      <button mat-stroked-button (click)="startCamera()">
+        <mat-icon>refresh</mat-icon>
+        Reintentar
+      </button>
+    </div>
+  }
+
+  @if (!cameraError()) {
+    <div class="view-container" [class.hidden]="!showLive()">
+      <video
+        #videoEl
+        autoplay
+        playsinline
+        muted
+        class="camera-feed"
+        [class.mirrored]="facingMode() === 'user'"
+      ></video>
+      <div class="scan-frame">
+        <span class="corner tl"></span>
+        <span class="corner tr"></span>
+        <span class="corner bl"></span>
+        <span class="corner br"></span>
+      </div>
+      <span class="live-badge">EN VIVO</span>
+    </div>
+
+    @if (!showLive() && capturedDataUrl()) {
+      <div class="view-container">
+        <img
+          [src]="capturedDataUrl()"
+          class="captured-preview"
+          alt="Imagen capturada"
+        />
+        <span class="captured-badge">CAPTURADA</span>
+      </div>
+    }
+
+    <div class="camera-controls">
+      @if (showLive()) {
+        <button
+          mat-icon-button
+          class="flip-btn"
+          (click)="flipCamera()"
+          matTooltip="Cambiar cámara"
+        >
+          <mat-icon>flip_camera_android</mat-icon>
+        </button>
+
+        <button
+          mat-fab
+          color="primary"
+          class="capture-btn"
+          (click)="capturePhoto()"
+          [disabled]="isLoading()"
+          matTooltip="Capturar foto"
+          aria-label="Capturar foto"
+        >
+          <mat-icon>camera</mat-icon>
+        </button>
+
+        <div class="flip-btn-placeholder"></div>
+      } @else {
+        <button mat-stroked-button class="retake-btn" (click)="retake()">
+          <mat-icon>replay</mat-icon>
+          Tomar de nuevo
+        </button>
+      }
+    </div>
+  }
+
+  <canvas #canvasEl class="hidden-canvas"></canvas>
+</div>

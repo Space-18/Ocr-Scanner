@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+eggs/
+*.egg
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Generated protobuf files (regenerated at build time)
+src/transport/generated/ocr_pb2.py
+src/transport/generated/ocr_pb2_grpc.py
+
+# PaddleOCR downloaded models
+.paddleocr/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+log_output/
+inference_results/
+output/
+
+# Environment variables
+.env
+.env.*
+
+# Coverage / testing
+.coverage
+htmlcov/
+.pytest_cache/

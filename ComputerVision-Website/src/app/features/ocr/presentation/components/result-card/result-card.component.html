@@ -1,0 +1,76 @@
+<mat-card class="result-card">
+  <mat-card-header>
+    <mat-icon mat-card-avatar class="result-icon">text_fields</mat-icon>
+    <mat-card-title>
+      @if (filename()) {
+        <span class="filename-label" [matTooltip]="filename()!">{{ filename() }}</span>
+      } @else {
+        Texto Extraído
+      }
+    </mat-card-title>
+    <mat-card-subtitle>Motor: {{ result().engineVersion ?? 'N/D' }}</mat-card-subtitle>
+
+    <div class="header-actions">
+      @if (canOpenLens()) {
+        <button
+          mat-icon-button
+          (click)="openLens()"
+          matTooltip="Vista Lens"
+        >
+          <mat-icon>travel_explore</mat-icon>
+        </button>
+      }
+      @if (hasText()) {
+        <button
+          mat-icon-button
+          (click)="copyText()"
+          matTooltip="Copiar texto"
+        >
+          <mat-icon>content_copy</mat-icon>
+        </button>
+      }
+    </div>
+  </mat-card-header>
+
+  <mat-card-content>
+    <div class="confidence-section">
+      <div class="confidence-header">
+        <span class="confidence-label">Confianza</span>
+        <span class="confidence-value" [class]="'conf-' + confidenceColor()">
+          {{ confidencePercent() }}%
+        </span>
+      </div>
+      <mat-progress-bar
+        [color]="confidenceColor()"
+        mode="determinate"
+        [value]="confidencePercent()"
+        class="confidence-bar"
+      />
+    </div>
+
+    <mat-divider class="divider" />
+
+    @if (hasText()) {
+      <div class="text-content">
+        <pre class="extracted-text">{{ result().fullText }}</pre>
+      </div>
+    } @else {
+      <div class="empty-text">
+        <mat-icon>search_off</mat-icon>
+        <p>No se detectó texto en la imagen.</p>
+      </div>
+    }
+
+    @if (regionCount() > 0) {
+      <mat-divider class="divider" />
+      <div class="regions-info">
+        <mat-chip-set>
+          <mat-chip highlighted color="primary">
+            <mat-icon matChipAvatar>grid_view</mat-icon>
+            {{ regionCount() }} región{{ regionCount() !== 1 ? 'es' : '' }} detectada{{ regionCount() !== 1 ? 's' : '' }}
+          </mat-chip>
+        </mat-chip-set>
+      </div>
+    }
+  </mat-card-content>
+</mat-card>

@@ -1,0 +1,87 @@
+services:
+
+  # ── OCR Engine (Python gRPC) ─────────────────────────────────────────────────
+  ocr-engine:
+    build:
+      context: ./Ocr-Engine
+      dockerfile: Dockerfile
+    image: ocr-engine:latest
+    container_name: ocr-engine
+    restart: unless-stopped
+    ports:
+      - "50051:50051"      # expuesto para debugging; quitar en producción real
+    environment:
+      GRPC_PORT: "50051"
+      OCR_LANGUAGE: "en"
+      USE_GPU: "false"
+      THREAD_WORKERS: "4"
+      MAX_MESSAGE_SIZE_MB: "50"
+      LOG_LEVEL: "INFO"
+      ENABLE_DYNAMIC_BATCHING: "true"
+      BATCH_MAX_SIZE: "8"
+      BATCH_MAX_WAIT_MS: "20"
+      BATCH_MAX_QUEUE: "256"
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 4G
+    volumes:
+      - paddle_models:/root/.paddleocr  # modelos PaddleOCR persistidos entre reinicios
+    networks:
+      - ocr-network
+    # healthcheck definido en el Dockerfile: espera a que el servidor gRPC responda
+
+  # ── Api Gateway (.NET 8) ─────────────────────────────────────────────────────
+  api-gateway:
+    build:
+      context: ./Api-Gateway
+      dockerfile: Dockerfile
+    image: ocr-api-gateway:latest
+    container_name: ocr-api-gateway
+    restart: unless-stopped
+    ports:
+      - "8080:8080"        # útil para acceder a Swagger directamente
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+      - OcrEngine__Address=http://ocr-engine:50051
+      - Cors__AllowedOrigins__0=http://localhost
+      - Cors__AllowedMethods__0=GET
+      - Cors__AllowedMethods__1=POST
+    depends_on:
+      ocr-engine:
+        condition: service_healthy  # espera a que el gRPC server esté listo
+    networks:
+      - ocr-network
+
+  # ── Frontend Angular + Nginx ─────────────────────────────────────────────────
+  ocr-web:
+    build:
+      context: ./ComputerVision-Website
+      dockerfile: Dockerfile
+    image: ocr-web:latest
+    container_name: ocr-web
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    environment:
+      - API_GATEWAY_URL=http://api-gateway:8080
+    depends_on:
+      - api-gateway
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/index.html"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - ocr-network
+
+volumes:
+  paddle_models:
+
+networks:
+  ocr-network:
+    name: ocr-network
+    driver: bridge
